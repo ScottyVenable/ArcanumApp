@@ -1,7 +1,8 @@
 import {
-  users, campaigns, monsters, spells, characters, locations, npcs, shops,
+  users, campaigns, campaignMembers, monsters, spells, characters, locations, npcs, shops,
   combatEncounters, notes, serverSessions,
   type User, type InsertUser, type Campaign, type InsertCampaign,
+  type CampaignMember, type InsertCampaignMember,
   type Monster, type InsertMonster, type Spell, type InsertSpell,
   type Character, type InsertCharacter, type Location, type InsertLocation,
   type Npc, type InsertNpc, type Shop, type InsertShop,
@@ -20,6 +21,12 @@ export interface IStorage {
   getCampaign(id: number): Promise<Campaign | undefined>;
   createCampaign(campaign: InsertCampaign): Promise<Campaign>;
   updateCampaign(id: number, campaign: Partial<Campaign>): Promise<Campaign | undefined>;
+
+  // Campaign Members
+  getCampaignMembers(campaignId: number): Promise<CampaignMember[]>;
+  addCampaignMember(member: InsertCampaignMember): Promise<CampaignMember>;
+  removeCampaignMember(campaignId: number, userId: number): Promise<boolean>;
+  getUserRole(userId: number, campaignId: number): Promise<string | undefined>;
 
   // Monsters
   getMonsters(campaignId?: number): Promise<Monster[]>;
@@ -88,6 +95,7 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private users: Map<number, User> = new Map();
   private campaigns: Map<number, Campaign> = new Map();
+  private campaignMembers: Map<number, CampaignMember> = new Map();
   private monsters: Map<number, Monster> = new Map();
   private spells: Map<number, Spell> = new Map();
   private characters: Map<number, Character> = new Map();
@@ -134,6 +142,8 @@ export class MemStorage implements IStorage {
     const campaign: Campaign = { 
       ...insertCampaign, 
       id, 
+      description: insertCampaign.description || null,
+      isActive: insertCampaign.isActive || null,
       createdAt: new Date() 
     };
     this.campaigns.set(id, campaign);
@@ -147,6 +157,39 @@ export class MemStorage implements IStorage {
     const updated = { ...campaign, ...update };
     this.campaigns.set(id, updated);
     return updated;
+  }
+
+  // Campaign Members
+  async getCampaignMembers(campaignId: number): Promise<CampaignMember[]> {
+    return Array.from(this.campaignMembers.values()).filter(member => member.campaignId === campaignId);
+  }
+
+  async addCampaignMember(insertMember: InsertCampaignMember): Promise<CampaignMember> {
+    const id = this.getNextId();
+    const member: CampaignMember = { 
+      ...insertMember, 
+      id,
+      joinedAt: new Date()
+    };
+    this.campaignMembers.set(id, member);
+    return member;
+  }
+
+  async removeCampaignMember(campaignId: number, userId: number): Promise<boolean> {
+    const member = Array.from(this.campaignMembers.values()).find(
+      m => m.campaignId === campaignId && m.userId === userId
+    );
+    if (member) {
+      return this.campaignMembers.delete(member.id);
+    }
+    return false;
+  }
+
+  async getUserRole(userId: number, campaignId: number): Promise<string | undefined> {
+    const member = Array.from(this.campaignMembers.values()).find(
+      m => m.campaignId === campaignId && m.userId === userId
+    );
+    return member?.role;
   }
 
   // Monsters
@@ -164,7 +207,20 @@ export class MemStorage implements IStorage {
 
   async createMonster(insertMonster: InsertMonster): Promise<Monster> {
     const id = this.getNextId();
-    const monster: Monster = { ...insertMonster, id };
+    const monster: Monster = { 
+      ...insertMonster, 
+      id,
+      campaignId: insertMonster.campaignId || null,
+      skills: insertMonster.skills || null,
+      damageResistances: insertMonster.damageResistances || null,
+      damageImmunities: insertMonster.damageImmunities || null,
+      conditionImmunities: insertMonster.conditionImmunities || null,
+      senses: insertMonster.senses || null,
+      languages: insertMonster.languages || null,
+      actions: insertMonster.actions || null,
+      traits: insertMonster.traits || null,
+      isCustom: insertMonster.isCustom || null
+    };
     this.monsters.set(id, monster);
     return monster;
   }
@@ -197,7 +253,13 @@ export class MemStorage implements IStorage {
 
   async createSpell(insertSpell: InsertSpell): Promise<Spell> {
     const id = this.getNextId();
-    const spell: Spell = { ...insertSpell, id };
+    const spell: Spell = { 
+      ...insertSpell, 
+      id,
+      campaignId: insertSpell.campaignId || null,
+      isCustom: insertSpell.isCustom || null,
+      higherLevel: insertSpell.higherLevel || null
+    };
     this.spells.set(id, spell);
     return spell;
   }
@@ -226,7 +288,17 @@ export class MemStorage implements IStorage {
 
   async createCharacter(insertCharacter: InsertCharacter): Promise<Character> {
     const id = this.getNextId();
-    const character: Character = { ...insertCharacter, id };
+    const character: Character = { 
+      ...insertCharacter, 
+      id,
+      campaignId: insertCharacter.campaignId || null,
+      skills: insertCharacter.skills || null,
+      features: insertCharacter.features || null,
+      equipment: insertCharacter.equipment || null,
+      spells: insertCharacter.spells || null,
+      userId: insertCharacter.userId || null,
+      playerName: insertCharacter.playerName || null
+    };
     this.characters.set(id, character);
     return character;
   }
@@ -255,7 +327,15 @@ export class MemStorage implements IStorage {
 
   async createLocation(insertLocation: InsertLocation): Promise<Location> {
     const id = this.getNextId();
-    const location: Location = { ...insertLocation, id };
+    const location: Location = { 
+      ...insertLocation, 
+      id,
+      description: insertLocation.description || null,
+      notes: insertLocation.notes || null,
+      npcs: insertLocation.npcs || null,
+      shops: insertLocation.shops || null,
+      encounters: insertLocation.encounters || null
+    };
     this.locations.set(id, location);
     return location;
   }
@@ -284,7 +364,17 @@ export class MemStorage implements IStorage {
 
   async createNpc(insertNpc: InsertNpc): Promise<Npc> {
     const id = this.getNextId();
-    const npc: Npc = { ...insertNpc, id };
+    const npc: Npc = { 
+      ...insertNpc, 
+      id,
+      description: insertNpc.description || null,
+      stats: insertNpc.stats || null,
+      race: insertNpc.race || null,
+      notes: insertNpc.notes || null,
+      occupation: insertNpc.occupation || null,
+      personality: insertNpc.personality || null,
+      locationId: insertNpc.locationId || null
+    };
     this.npcs.set(id, npc);
     return npc;
   }
@@ -313,7 +403,14 @@ export class MemStorage implements IStorage {
 
   async createShop(insertShop: InsertShop): Promise<Shop> {
     const id = this.getNextId();
-    const shop: Shop = { ...insertShop, id };
+    const shop: Shop = { 
+      ...insertShop, 
+      id,
+      description: insertShop.description || null,
+      notes: insertShop.notes || null,
+      locationId: insertShop.locationId || null,
+      keeper: insertShop.keeper || null
+    };
     this.shops.set(id, shop);
     return shop;
   }
@@ -348,7 +445,15 @@ export class MemStorage implements IStorage {
 
   async createCombatEncounter(insertEncounter: InsertCombatEncounter): Promise<CombatEncounter> {
     const id = this.getNextId();
-    const encounter: CombatEncounter = { ...insertEncounter, id };
+    const encounter: CombatEncounter = { 
+      ...insertEncounter, 
+      id,
+      name: insertEncounter.name || null,
+      isActive: insertEncounter.isActive || null,
+      round: insertEncounter.round || null,
+      currentTurn: insertEncounter.currentTurn || null,
+      conditions: insertEncounter.conditions || null
+    };
     this.combatEncounters.set(id, encounter);
     return encounter;
   }
@@ -384,7 +489,8 @@ export class MemStorage implements IStorage {
     const now = new Date();
     const note: Note = { 
       ...insertNote, 
-      id, 
+      id,
+      tags: insertNote.tags || null,
       createdAt: now, 
       updatedAt: now 
     };
@@ -414,7 +520,10 @@ export class MemStorage implements IStorage {
     const id = this.getNextId();
     const session: ServerSession = { 
       ...insertSession, 
-      id, 
+      id,
+      isActive: insertSession.isActive || null,
+      playerCount: insertSession.playerCount || null,
+      maxPlayers: insertSession.maxPlayers || null,
       createdAt: new Date() 
     };
     this.serverSessions.set(id, session);

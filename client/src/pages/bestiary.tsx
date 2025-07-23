@@ -22,7 +22,7 @@ export default function Bestiary() {
     return matchesSearch && matchesCR;
   });
 
-  const uniqueCRs = [...new Set(monsters.map(m => m.cr))].sort((a, b) => {
+  const uniqueCRs = Array.from(new Set(monsters.map(m => m.cr))).sort((a, b) => {
     // Custom sort for CR values
     const parseNum = (cr: string) => {
       if (cr.includes('/')) {

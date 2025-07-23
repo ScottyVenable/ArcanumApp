@@ -1,18 +1,18 @@
-import type { Express } from "express";
+import type { Express, Request } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import multer from "multer";
+import multer, { type FileFilterCallback } from "multer";
 import { z } from "zod";
 import {
   insertCampaignSchema, insertMonsterSchema, insertSpellSchema,
   insertCharacterSchema, insertLocationSchema, insertNpcSchema,
   insertShopSchema, insertCombatEncounterSchema, insertNoteSchema,
-  insertServerSessionSchema
+  insertServerSessionSchema, insertCampaignMemberSchema, insertUserSchema
 } from "@shared/schema";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
-  fileFilter: (req, file, cb) => {
+  fileFilter: (req: Request, file: Express.Multer.File, cb: FileFilterCallback) => {
     if (file.mimetype === 'application/json') {
       cb(null, true);
     } else {
@@ -25,6 +25,97 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication
+  app.post("/api/register", async (req, res) => {
+    try {
+      const validatedData = insertUserSchema.parse(req.body);
+      const existingUser = await storage.getUserByUsername(validatedData.username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Username already exists" });
+      }
+      const user = await storage.createUser(validatedData);
+      const { password, ...userWithoutPassword } = user;
+      res.status(201).json(userWithoutPassword);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid user data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create user" });
+    }
+  });
+
+  app.post("/api/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+      
+      const user = await storage.getUserByUsername(username);
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      const { password: _, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to login" });
+    }
+  });
+
+  // Campaign Members
+  app.get("/api/campaigns/:id/members", async (req, res) => {
+    try {
+      const campaignId = parseInt(req.params.id);
+      const members = await storage.getCampaignMembers(campaignId);
+      res.json(members);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch campaign members" });
+    }
+  });
+
+  app.post("/api/campaigns/:id/members", async (req, res) => {
+    try {
+      const campaignId = parseInt(req.params.id);
+      const validatedData = insertCampaignMemberSchema.parse({
+        ...req.body,
+        campaignId
+      });
+      const member = await storage.addCampaignMember(validatedData);
+      res.status(201).json(member);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid member data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to add campaign member" });
+    }
+  });
+
+  app.delete("/api/campaigns/:id/members/:userId", async (req, res) => {
+    try {
+      const campaignId = parseInt(req.params.id);
+      const userId = parseInt(req.params.userId);
+      const success = await storage.removeCampaignMember(campaignId, userId);
+      if (!success) {
+        return res.status(404).json({ message: "Campaign member not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to remove campaign member" });
+    }
+  });
+
+  app.get("/api/user/:userId/role/:campaignId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const campaignId = parseInt(req.params.campaignId);
+      const role = await storage.getUserRole(userId, campaignId);
+      res.json({ role: role || "player" });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch user role" });
+    }
+  });
+
   // Campaigns
   app.get("/api/campaigns", async (req, res) => {
     try {
@@ -483,7 +574,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         campaignId: null
       },
       location: {
-        type: "location",
         name: "Example Location",
         type: "city",
         description: "A bustling trade city at the crossroads of major merchant routes.",
@@ -513,7 +603,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         campaignId: 1
       },
       shop: {
-        type: "shop",
         name: "Example Shop",
         type: "general",
         description: "A well-stocked general goods store.",

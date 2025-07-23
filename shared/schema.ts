@@ -6,6 +6,7 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  role: text("role").notNull().default("player"), // "dm" or "player"
 });
 
 export const campaigns = pgTable("campaigns", {
@@ -15,6 +16,14 @@ export const campaigns = pgTable("campaigns", {
   dmId: integer("dm_id").notNull(),
   isActive: boolean("is_active").default(false),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const campaignMembers = pgTable("campaign_members", {
+  id: serial("id").primaryKey(),
+  campaignId: integer("campaign_id").notNull(),
+  userId: integer("user_id").notNull(),
+  role: text("role").notNull().default("player"), // "dm" or "player"
+  joinedAt: timestamp("joined_at").defaultNow(),
 });
 
 export const monsters = pgTable("monsters", {
@@ -142,6 +151,7 @@ export const serverSessions = pgTable("server_sessions", {
 
 // Insert schemas
 export const insertCampaignSchema = createInsertSchema(campaigns).omit({ id: true, createdAt: true });
+export const insertCampaignMemberSchema = createInsertSchema(campaignMembers).omit({ id: true, joinedAt: true });
 export const insertMonsterSchema = createInsertSchema(monsters).omit({ id: true });
 export const insertSpellSchema = createInsertSchema(spells).omit({ id: true });
 export const insertCharacterSchema = createInsertSchema(characters).omit({ id: true });
@@ -151,10 +161,11 @@ export const insertShopSchema = createInsertSchema(shops).omit({ id: true });
 export const insertCombatEncounterSchema = createInsertSchema(combatEncounters).omit({ id: true });
 export const insertNoteSchema = createInsertSchema(notes).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertServerSessionSchema = createInsertSchema(serverSessions).omit({ id: true, createdAt: true });
-export const insertUserSchema = createInsertSchema(users).pick({ username: true, password: true });
+export const insertUserSchema = createInsertSchema(users).pick({ username: true, password: true, role: true });
 
 // Types
 export type InsertCampaign = z.infer<typeof insertCampaignSchema>;
+export type InsertCampaignMember = z.infer<typeof insertCampaignMemberSchema>;
 export type InsertMonster = z.infer<typeof insertMonsterSchema>;
 export type InsertSpell = z.infer<typeof insertSpellSchema>;
 export type InsertCharacter = z.infer<typeof insertCharacterSchema>;
@@ -168,6 +179,7 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 
 export type User = typeof users.$inferSelect;
 export type Campaign = typeof campaigns.$inferSelect;
+export type CampaignMember = typeof campaignMembers.$inferSelect;
 export type Monster = typeof monsters.$inferSelect;
 export type Spell = typeof spells.$inferSelect;
 export type Character = typeof characters.$inferSelect;

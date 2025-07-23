@@ -22,7 +22,7 @@ export default function Locations() {
     return matchesSearch && matchesType;
   });
 
-  const locationTypes = [...new Set(locations.map(l => l.type))];
+  const locationTypes = Array.from(new Set(locations.map(l => l.type)));
 
   const getTypeIcon = (type: string) => {
     switch (type.toLowerCase()) {
@@ -154,7 +154,7 @@ export default function Locations() {
                         <Users size={14} className="mr-1" />
                         NPCs:
                       </span>
-                      <span className="font-medium">{location.npcs.length}</span>
+                      <span className="font-medium">{(location.npcs as any[]).length}</span>
                     </div>
                   )}
                   
@@ -164,7 +164,7 @@ export default function Locations() {
                         <ShoppingCart size={14} className="mr-1" />
                         Shops:
                       </span>
-                      <span className="font-medium">{location.shops.length}</span>
+                      <span className="font-medium">{(location.shops as any[]).length}</span>
                     </div>
                   )}
                   
@@ -174,7 +174,7 @@ export default function Locations() {
                         <MapPin size={14} className="mr-1" />
                         Encounters:
                       </span>
-                      <span className="font-medium">{location.encounters.length}</span>
+                      <span className="font-medium">{(location.encounters as any[]).length}</span>
                     </div>
                   )}
                 </div>

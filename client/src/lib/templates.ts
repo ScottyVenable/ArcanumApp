@@ -83,7 +83,6 @@ export const LOCATION_TEMPLATE: Template = {
   name: "Location Template",
   description: "Template for creating campaign locations",
   example: {
-    type: "location",
     name: "Example Location",
     type: "city",
     description: "A bustling trade city at the crossroads of major merchant routes. The city is known for its grand marketplace and diverse population.",
@@ -118,7 +117,6 @@ export const NPC_TEMPLATE: Template = {
   name: "NPC Template",
   description: "Template for creating non-player characters",
   example: {
-    type: "npc",
     name: "Example NPC",
     race: "Human",
     occupation: "Merchant",
@@ -143,7 +141,6 @@ export const SHOP_TEMPLATE: Template = {
   name: "Shop Template",
   description: "Template for creating shops and vendors",
   example: {
-    type: "shop",
     name: "Example Shop",
     type: "general",
     description: "A well-stocked general goods store that caters to adventurers and locals alike. The shelves are packed with useful supplies.",
