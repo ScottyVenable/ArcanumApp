@@ -1,106 +1,19 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
-import { apiRequest } from "@/lib/queryClient";
-import type { User } from "@shared/schema";
-
-interface AuthContextType {
-  user: User | null;
-  login: (username: string, password: string) => Promise<void>;
-  register: (username: string, password: string, role?: string) => Promise<void>;
-  logout: () => void;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  getUserRole: (campaignId: number) => Promise<string>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    // Check if user is stored in localStorage
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    }
-    setIsLoading(false);
-  }, []);
-
-  const login = async (username: string, password: string) => {
-    const response = await fetch('/api/login', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ username, password }),
-    });
-    
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Login failed');
-    }
-    
-    const userData = await response.json();
-    setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData));
-  };
-
-  const register = async (username: string, password: string, role: string = 'player') => {
-    const response = await fetch('/api/register', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ username, password, role }),
-    });
-    
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.message || 'Registration failed');
-    }
-    
-    const userData = await response.json();
-    setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData));
-  };
-
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('user');
-  };
-
-  const getUserRole = async (campaignId: number): Promise<string> => {
-    if (!user) return 'player';
-    
-    const response = await fetch(`/api/user/${user.id}/role/${campaignId}`);
-    if (!response.ok) return 'player';
-    
-    const data = await response.json();
-    return data.role || 'player';
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        login,
-        register,
-        logout,
-        isAuthenticated: !!user,
-        isLoading,
-        getUserRole,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-}
+import { useQuery } from "@tanstack/react-query";
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+  const { data: user, isLoading } = useQuery({
+    queryKey: ["/api/auth/user"],
+    retry: false,
+  });
+
+  const logout = () => {
+    window.location.href = "/api/logout";
+  };
+
+  return {
+    user,
+    isLoading,
+    isAuthenticated: !!user,
+    logout,
+  };
 }

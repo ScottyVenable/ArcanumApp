@@ -25,7 +25,18 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication
+  // Auth routes
+  app.get('/api/auth/user', async (req: any, res) => {
+    try {
+      // For now, return undefined for unauthenticated users
+      res.json(null);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Legacy auth routes - keeping for backwards compatibility
   app.post("/api/register", async (req, res) => {
     try {
       const validatedData = insertUserSchema.parse(req.body);

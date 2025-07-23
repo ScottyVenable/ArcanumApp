@@ -121,8 +121,8 @@ export default function Sidebar() {
           <div className="p-4 border-t border-slate-700">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <p className="font-medium text-white">{user.username}</p>
-                <p className="text-sm text-slate-400 capitalize">{user.role}</p>
+                <p className="font-medium text-white">{user.firstName || user.email || "User"}</p>
+                <p className="text-sm text-slate-400">Replit Account</p>
               </div>
             </div>
             <Button 
