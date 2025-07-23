@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(20, 14.3%, 4.1%);
+  --muted: hsl(60, 4.8%, 95.9%);
+  --muted-foreground: hsl(25, 5.3%, 44.7%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(20, 14.3%, 4.1%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(20, 14.3%, 4.1%);
+  --border: hsl(20, 5.9%, 90%);
+  --input: hsl(20, 5.9%, 90%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(60, 4.8%, 95.9%);
+  --secondary-foreground: hsl(24, 9.8%, 10%);
+  --accent: hsl(60, 4.8%, 95.9%);
+  --accent-foreground: hsl(24, 9.8%, 10%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(60, 9.1%, 97.8%);
+  --ring: hsl(20, 14.3%, 4.1%);
+  --radius: 0.5rem;
+
+  /* D&D Custom Colors */
+  --dnd-blue: hsl(207, 90%, 54%);
+  --dnd-red: hsl(0, 84%, 60%);
+  --dnd-green: hsl(158, 64%, 52%);
+  --dnd-purple: hsl(262, 83%, 72%);
+  --dnd-gold: hsl(43, 96%, 56%);
+  --slate-900: hsl(222, 84%, 5%);
+  --slate-800: hsl(215, 28%, 17%);
+  --slate-700: hsl(215, 20%, 25%);
+  --slate-600: hsl(215, 14%, 34%);
+  --slate-50: hsl(210, 40%, 98%);
+}
+
+.dark {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .dnd-blue {
+    @apply text-[var(--dnd-blue)];
+  }
+  
+  .bg-dnd-blue {
+    background-color: var(--dnd-blue);
+  }
+  
+  .border-dnd-blue {
+    border-color: var(--dnd-blue);
+  }
+  
+  .hover\:bg-dnd-blue:hover {
+    background-color: hsl(207, 90%, 48%);
+  }
+  
+  .dnd-red {
+    @apply text-[var(--dnd-red)];
+  }
+  
+  .bg-dnd-red {
+    background-color: var(--dnd-red);
+  }
+  
+  .hover\:bg-dnd-red:hover {
+    background-color: hsl(0, 84%, 54%);
+  }
+  
+  .dnd-green {
+    @apply text-[var(--dnd-green)];
+  }
+  
+  .bg-dnd-green {
+    background-color: var(--dnd-green);
+  }
+  
+  .hover\:bg-dnd-green:hover {
+    background-color: hsl(158, 64%, 46%);
+  }
+  
+  .dnd-purple {
+    @apply text-[var(--dnd-purple)];
+  }
+  
+  .bg-dnd-purple {
+    background-color: var(--dnd-purple);
+  }
+  
+  .hover\:bg-dnd-purple:hover {
+    background-color: hsl(262, 83%, 66%);
+  }
+  
+  .dnd-gold {
+    @apply text-[var(--dnd-gold)];
+  }
+  
+  .bg-dnd-gold {
+    background-color: var(--dnd-gold);
+  }
+  
+  .hover\:bg-dnd-gold:hover {
+    background-color: hsl(43, 96%, 50%);
+  }
+  
+  .bg-slate-900 {
+    background-color: var(--slate-900);
+  }
+  
+  .bg-slate-800 {
+    background-color: var(--slate-800);
+  }
+  
+  .hover\:bg-slate-800:hover {
+    background-color: var(--slate-800);
+  }
+  
+  .bg-slate-50 {
+    background-color: var(--slate-50);
+  }
+}

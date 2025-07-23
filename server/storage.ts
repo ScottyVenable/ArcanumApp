@@ -1,0 +1,438 @@
+import {
+  users, campaigns, monsters, spells, characters, locations, npcs, shops,
+  combatEncounters, notes, serverSessions,
+  type User, type InsertUser, type Campaign, type InsertCampaign,
+  type Monster, type InsertMonster, type Spell, type InsertSpell,
+  type Character, type InsertCharacter, type Location, type InsertLocation,
+  type Npc, type InsertNpc, type Shop, type InsertShop,
+  type CombatEncounter, type InsertCombatEncounter,
+  type Note, type InsertNote, type ServerSession, type InsertServerSession
+} from "@shared/schema";
+
+export interface IStorage {
+  // Users
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+
+  // Campaigns
+  getCampaigns(dmId: number): Promise<Campaign[]>;
+  getCampaign(id: number): Promise<Campaign | undefined>;
+  createCampaign(campaign: InsertCampaign): Promise<Campaign>;
+  updateCampaign(id: number, campaign: Partial<Campaign>): Promise<Campaign | undefined>;
+
+  // Monsters
+  getMonsters(campaignId?: number): Promise<Monster[]>;
+  getMonster(id: number): Promise<Monster | undefined>;
+  createMonster(monster: InsertMonster): Promise<Monster>;
+  updateMonster(id: number, monster: Partial<Monster>): Promise<Monster | undefined>;
+  deleteMonster(id: number): Promise<boolean>;
+
+  // Spells
+  getSpells(campaignId?: number): Promise<Spell[]>;
+  getSpell(id: number): Promise<Spell | undefined>;
+  createSpell(spell: InsertSpell): Promise<Spell>;
+  updateSpell(id: number, spell: Partial<Spell>): Promise<Spell | undefined>;
+  deleteSpell(id: number): Promise<boolean>;
+
+  // Characters
+  getCharacters(campaignId: number): Promise<Character[]>;
+  getCharacter(id: number): Promise<Character | undefined>;
+  createCharacter(character: InsertCharacter): Promise<Character>;
+  updateCharacter(id: number, character: Partial<Character>): Promise<Character | undefined>;
+  deleteCharacter(id: number): Promise<boolean>;
+
+  // Locations
+  getLocations(campaignId: number): Promise<Location[]>;
+  getLocation(id: number): Promise<Location | undefined>;
+  createLocation(location: InsertLocation): Promise<Location>;
+  updateLocation(id: number, location: Partial<Location>): Promise<Location | undefined>;
+  deleteLocation(id: number): Promise<boolean>;
+
+  // NPCs
+  getNpcs(campaignId: number): Promise<Npc[]>;
+  getNpc(id: number): Promise<Npc | undefined>;
+  createNpc(npc: InsertNpc): Promise<Npc>;
+  updateNpc(id: number, npc: Partial<Npc>): Promise<Npc | undefined>;
+  deleteNpc(id: number): Promise<boolean>;
+
+  // Shops
+  getShops(campaignId: number): Promise<Shop[]>;
+  getShop(id: number): Promise<Shop | undefined>;
+  createShop(shop: InsertShop): Promise<Shop>;
+  updateShop(id: number, shop: Partial<Shop>): Promise<Shop | undefined>;
+  deleteShop(id: number): Promise<boolean>;
+
+  // Combat Encounters
+  getCombatEncounters(campaignId: number): Promise<CombatEncounter[]>;
+  getActiveCombatEncounter(campaignId: number): Promise<CombatEncounter | undefined>;
+  getCombatEncounter(id: number): Promise<CombatEncounter | undefined>;
+  createCombatEncounter(encounter: InsertCombatEncounter): Promise<CombatEncounter>;
+  updateCombatEncounter(id: number, encounter: Partial<CombatEncounter>): Promise<CombatEncounter | undefined>;
+  deleteCombatEncounter(id: number): Promise<boolean>;
+
+  // Notes
+  getNotes(campaignId: number, type?: string): Promise<Note[]>;
+  getNote(id: number): Promise<Note | undefined>;
+  createNote(note: InsertNote): Promise<Note>;
+  updateNote(id: number, note: Partial<Note>): Promise<Note | undefined>;
+  deleteNote(id: number): Promise<boolean>;
+
+  // Server Sessions
+  getServerSession(campaignId: number): Promise<ServerSession | undefined>;
+  createServerSession(session: InsertServerSession): Promise<ServerSession>;
+  updateServerSession(id: number, session: Partial<ServerSession>): Promise<ServerSession | undefined>;
+  deleteServerSession(id: number): Promise<boolean>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<number, User> = new Map();
+  private campaigns: Map<number, Campaign> = new Map();
+  private monsters: Map<number, Monster> = new Map();
+  private spells: Map<number, Spell> = new Map();
+  private characters: Map<number, Character> = new Map();
+  private locations: Map<number, Location> = new Map();
+  private npcs: Map<number, Npc> = new Map();
+  private shops: Map<number, Shop> = new Map();
+  private combatEncounters: Map<number, CombatEncounter> = new Map();
+  private notes: Map<number, Note> = new Map();
+  private serverSessions: Map<number, ServerSession> = new Map();
+  
+  private currentId = 1;
+
+  private getNextId(): number {
+    return this.currentId++;
+  }
+
+  // Users
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.username === username);
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.getNextId();
+    const user: User = { ...insertUser, id };
+    this.users.set(id, user);
+    return user;
+  }
+
+  // Campaigns
+  async getCampaigns(dmId: number): Promise<Campaign[]> {
+    return Array.from(this.campaigns.values()).filter(campaign => campaign.dmId === dmId);
+  }
+
+  async getCampaign(id: number): Promise<Campaign | undefined> {
+    return this.campaigns.get(id);
+  }
+
+  async createCampaign(insertCampaign: InsertCampaign): Promise<Campaign> {
+    const id = this.getNextId();
+    const campaign: Campaign = { 
+      ...insertCampaign, 
+      id, 
+      createdAt: new Date() 
+    };
+    this.campaigns.set(id, campaign);
+    return campaign;
+  }
+
+  async updateCampaign(id: number, update: Partial<Campaign>): Promise<Campaign | undefined> {
+    const campaign = this.campaigns.get(id);
+    if (!campaign) return undefined;
+    
+    const updated = { ...campaign, ...update };
+    this.campaigns.set(id, updated);
+    return updated;
+  }
+
+  // Monsters
+  async getMonsters(campaignId?: number): Promise<Monster[]> {
+    const allMonsters = Array.from(this.monsters.values());
+    if (campaignId !== undefined) {
+      return allMonsters.filter(monster => monster.campaignId === campaignId || !monster.isCustom);
+    }
+    return allMonsters;
+  }
+
+  async getMonster(id: number): Promise<Monster | undefined> {
+    return this.monsters.get(id);
+  }
+
+  async createMonster(insertMonster: InsertMonster): Promise<Monster> {
+    const id = this.getNextId();
+    const monster: Monster = { ...insertMonster, id };
+    this.monsters.set(id, monster);
+    return monster;
+  }
+
+  async updateMonster(id: number, update: Partial<Monster>): Promise<Monster | undefined> {
+    const monster = this.monsters.get(id);
+    if (!monster) return undefined;
+    
+    const updated = { ...monster, ...update };
+    this.monsters.set(id, updated);
+    return updated;
+  }
+
+  async deleteMonster(id: number): Promise<boolean> {
+    return this.monsters.delete(id);
+  }
+
+  // Spells
+  async getSpells(campaignId?: number): Promise<Spell[]> {
+    const allSpells = Array.from(this.spells.values());
+    if (campaignId !== undefined) {
+      return allSpells.filter(spell => spell.campaignId === campaignId || !spell.isCustom);
+    }
+    return allSpells;
+  }
+
+  async getSpell(id: number): Promise<Spell | undefined> {
+    return this.spells.get(id);
+  }
+
+  async createSpell(insertSpell: InsertSpell): Promise<Spell> {
+    const id = this.getNextId();
+    const spell: Spell = { ...insertSpell, id };
+    this.spells.set(id, spell);
+    return spell;
+  }
+
+  async updateSpell(id: number, update: Partial<Spell>): Promise<Spell | undefined> {
+    const spell = this.spells.get(id);
+    if (!spell) return undefined;
+    
+    const updated = { ...spell, ...update };
+    this.spells.set(id, updated);
+    return updated;
+  }
+
+  async deleteSpell(id: number): Promise<boolean> {
+    return this.spells.delete(id);
+  }
+
+  // Characters
+  async getCharacters(campaignId: number): Promise<Character[]> {
+    return Array.from(this.characters.values()).filter(character => character.campaignId === campaignId);
+  }
+
+  async getCharacter(id: number): Promise<Character | undefined> {
+    return this.characters.get(id);
+  }
+
+  async createCharacter(insertCharacter: InsertCharacter): Promise<Character> {
+    const id = this.getNextId();
+    const character: Character = { ...insertCharacter, id };
+    this.characters.set(id, character);
+    return character;
+  }
+
+  async updateCharacter(id: number, update: Partial<Character>): Promise<Character | undefined> {
+    const character = this.characters.get(id);
+    if (!character) return undefined;
+    
+    const updated = { ...character, ...update };
+    this.characters.set(id, updated);
+    return updated;
+  }
+
+  async deleteCharacter(id: number): Promise<boolean> {
+    return this.characters.delete(id);
+  }
+
+  // Locations
+  async getLocations(campaignId: number): Promise<Location[]> {
+    return Array.from(this.locations.values()).filter(location => location.campaignId === campaignId);
+  }
+
+  async getLocation(id: number): Promise<Location | undefined> {
+    return this.locations.get(id);
+  }
+
+  async createLocation(insertLocation: InsertLocation): Promise<Location> {
+    const id = this.getNextId();
+    const location: Location = { ...insertLocation, id };
+    this.locations.set(id, location);
+    return location;
+  }
+
+  async updateLocation(id: number, update: Partial<Location>): Promise<Location | undefined> {
+    const location = this.locations.get(id);
+    if (!location) return undefined;
+    
+    const updated = { ...location, ...update };
+    this.locations.set(id, updated);
+    return updated;
+  }
+
+  async deleteLocation(id: number): Promise<boolean> {
+    return this.locations.delete(id);
+  }
+
+  // NPCs
+  async getNpcs(campaignId: number): Promise<Npc[]> {
+    return Array.from(this.npcs.values()).filter(npc => npc.campaignId === campaignId);
+  }
+
+  async getNpc(id: number): Promise<Npc | undefined> {
+    return this.npcs.get(id);
+  }
+
+  async createNpc(insertNpc: InsertNpc): Promise<Npc> {
+    const id = this.getNextId();
+    const npc: Npc = { ...insertNpc, id };
+    this.npcs.set(id, npc);
+    return npc;
+  }
+
+  async updateNpc(id: number, update: Partial<Npc>): Promise<Npc | undefined> {
+    const npc = this.npcs.get(id);
+    if (!npc) return undefined;
+    
+    const updated = { ...npc, ...update };
+    this.npcs.set(id, updated);
+    return updated;
+  }
+
+  async deleteNpc(id: number): Promise<boolean> {
+    return this.npcs.delete(id);
+  }
+
+  // Shops
+  async getShops(campaignId: number): Promise<Shop[]> {
+    return Array.from(this.shops.values()).filter(shop => shop.campaignId === campaignId);
+  }
+
+  async getShop(id: number): Promise<Shop | undefined> {
+    return this.shops.get(id);
+  }
+
+  async createShop(insertShop: InsertShop): Promise<Shop> {
+    const id = this.getNextId();
+    const shop: Shop = { ...insertShop, id };
+    this.shops.set(id, shop);
+    return shop;
+  }
+
+  async updateShop(id: number, update: Partial<Shop>): Promise<Shop | undefined> {
+    const shop = this.shops.get(id);
+    if (!shop) return undefined;
+    
+    const updated = { ...shop, ...update };
+    this.shops.set(id, updated);
+    return updated;
+  }
+
+  async deleteShop(id: number): Promise<boolean> {
+    return this.shops.delete(id);
+  }
+
+  // Combat Encounters
+  async getCombatEncounters(campaignId: number): Promise<CombatEncounter[]> {
+    return Array.from(this.combatEncounters.values()).filter(encounter => encounter.campaignId === campaignId);
+  }
+
+  async getActiveCombatEncounter(campaignId: number): Promise<CombatEncounter | undefined> {
+    return Array.from(this.combatEncounters.values()).find(encounter => 
+      encounter.campaignId === campaignId && encounter.isActive
+    );
+  }
+
+  async getCombatEncounter(id: number): Promise<CombatEncounter | undefined> {
+    return this.combatEncounters.get(id);
+  }
+
+  async createCombatEncounter(insertEncounter: InsertCombatEncounter): Promise<CombatEncounter> {
+    const id = this.getNextId();
+    const encounter: CombatEncounter = { ...insertEncounter, id };
+    this.combatEncounters.set(id, encounter);
+    return encounter;
+  }
+
+  async updateCombatEncounter(id: number, update: Partial<CombatEncounter>): Promise<CombatEncounter | undefined> {
+    const encounter = this.combatEncounters.get(id);
+    if (!encounter) return undefined;
+    
+    const updated = { ...encounter, ...update };
+    this.combatEncounters.set(id, updated);
+    return updated;
+  }
+
+  async deleteCombatEncounter(id: number): Promise<boolean> {
+    return this.combatEncounters.delete(id);
+  }
+
+  // Notes
+  async getNotes(campaignId: number, type?: string): Promise<Note[]> {
+    const campaignNotes = Array.from(this.notes.values()).filter(note => note.campaignId === campaignId);
+    if (type) {
+      return campaignNotes.filter(note => note.type === type);
+    }
+    return campaignNotes;
+  }
+
+  async getNote(id: number): Promise<Note | undefined> {
+    return this.notes.get(id);
+  }
+
+  async createNote(insertNote: InsertNote): Promise<Note> {
+    const id = this.getNextId();
+    const now = new Date();
+    const note: Note = { 
+      ...insertNote, 
+      id, 
+      createdAt: now, 
+      updatedAt: now 
+    };
+    this.notes.set(id, note);
+    return note;
+  }
+
+  async updateNote(id: number, update: Partial<Note>): Promise<Note | undefined> {
+    const note = this.notes.get(id);
+    if (!note) return undefined;
+    
+    const updated = { ...note, ...update, updatedAt: new Date() };
+    this.notes.set(id, updated);
+    return updated;
+  }
+
+  async deleteNote(id: number): Promise<boolean> {
+    return this.notes.delete(id);
+  }
+
+  // Server Sessions
+  async getServerSession(campaignId: number): Promise<ServerSession | undefined> {
+    return Array.from(this.serverSessions.values()).find(session => session.campaignId === campaignId);
+  }
+
+  async createServerSession(insertSession: InsertServerSession): Promise<ServerSession> {
+    const id = this.getNextId();
+    const session: ServerSession = { 
+      ...insertSession, 
+      id, 
+      createdAt: new Date() 
+    };
+    this.serverSessions.set(id, session);
+    return session;
+  }
+
+  async updateServerSession(id: number, update: Partial<ServerSession>): Promise<ServerSession | undefined> {
+    const session = this.serverSessions.get(id);
+    if (!session) return undefined;
+    
+    const updated = { ...session, ...update };
+    this.serverSessions.set(id, updated);
+    return updated;
+  }
+
+  async deleteServerSession(id: number): Promise<boolean> {
+    return this.serverSessions.delete(id);
+  }
+}
+
+export const storage = new MemStorage();
