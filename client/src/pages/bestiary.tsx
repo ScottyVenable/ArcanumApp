@@ -4,7 +4,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Search, Plus, Filter } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { JsonImportTabs } from "@/components/import/json-import-tabs";
+import { Search, Plus, Filter, Upload } from "lucide-react";
 import type { Monster } from "@shared/schema";
 
 export default function Bestiary() {
@@ -39,7 +41,7 @@ export default function Bestiary() {
       <div className="p-6">
         <div className="animate-pulse space-y-4">
           <div className="h-8 bg-slate-200 rounded w-1/3"></div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
               <div key={i} className="h-48 bg-slate-200 rounded-lg"></div>
             ))}
@@ -50,20 +52,46 @@ export default function Bestiary() {
   }
 
   return (
-    <div className="p-6">
+    <div className="p-4 md:p-6">
       <header className="mb-6">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-4">
           <div>
             <h2 className="text-2xl font-bold text-slate-900">Bestiary</h2>
             <p className="text-slate-600">Browse and manage monsters for your campaigns</p>
           </div>
-          <Button className="bg-[var(--dnd-blue)] hover:bg-[var(--dnd-blue)]/90 text-white">
-            <Plus className="mr-2" size={16} />
-            Add Monster
-          </Button>
+          <div className="flex gap-2 flex-wrap">
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button variant="outline">
+                  <Upload className="mr-2" size={16} />
+                  Import
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Import Monsters</DialogTitle>
+                  <DialogDescription>
+                    Import monsters from JSON files, URLs, or use our templates
+                  </DialogDescription>
+                </DialogHeader>
+                <JsonImportTabs 
+                  type="monster" 
+                  campaignId={currentCampaignId}
+                  onImportComplete={() => {
+                    // Refresh the monsters list
+                    window.location.reload();
+                  }}
+                />
+              </DialogContent>
+            </Dialog>
+            <Button className="bg-[var(--dnd-blue)] hover:bg-[var(--dnd-blue)]/90 text-white">
+              <Plus className="mr-2" size={16} />
+              Add Monster
+            </Button>
+          </div>
         </div>
 
-        <div className="flex space-x-4">
+        <div className="flex flex-col sm:flex-row gap-4">
           <div className="relative flex-1">
             <Input
               placeholder="Search monsters..."
@@ -73,20 +101,22 @@ export default function Bestiary() {
             />
             <Search className="absolute left-3 top-3 text-slate-400" size={16} />
           </div>
-          <select
-            value={selectedCR}
-            onChange={(e) => setSelectedCR(e.target.value)}
-            className="px-3 py-2 border border-slate-300 rounded-lg bg-white"
-          >
-            <option value="">All CR</option>
-            {uniqueCRs.map(cr => (
-              <option key={cr} value={cr}>CR {cr}</option>
-            ))}
-          </select>
-          <Button variant="outline">
-            <Filter className="mr-2" size={16} />
-            More Filters
-          </Button>
+          <div className="flex gap-2">
+            <select
+              value={selectedCR}
+              onChange={(e) => setSelectedCR(e.target.value)}
+              className="px-3 py-2 border border-slate-300 rounded-lg bg-white min-w-[100px]"
+            >
+              <option value="">All CR</option>
+              {uniqueCRs.map(cr => (
+                <option key={cr} value={cr}>CR {cr}</option>
+              ))}
+            </select>
+            <Button variant="outline" className="hidden sm:flex">
+              <Filter className="mr-2" size={16} />
+              More Filters
+            </Button>
+          </div>
         </div>
       </header>
 

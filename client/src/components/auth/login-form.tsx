@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { TestModeButton } from "./test-mode-button";
 import { Shield, Users } from "lucide-react";
 
 export function LoginForm() {
@@ -70,8 +71,8 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
-      <Card className="w-full max-w-md mx-auto bg-white/95 backdrop-blur shadow-2xl">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4 px-4 sm:px-6 lg:px-8">
+      <Card className="w-full max-w-md mx-auto bg-white/95 backdrop-blur shadow-2xl border-0">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <div className="p-3 bg-purple-100 rounded-full">
@@ -172,6 +173,8 @@ export function LoginForm() {
               </form>
             </TabsContent>
           </Tabs>
+          
+          <TestModeButton />
         </CardContent>
       </Card>
     </div>

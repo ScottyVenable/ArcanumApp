@@ -2,6 +2,7 @@ import { Link, useLocation } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
+import { useAuth } from "@/hooks/use-auth";
 import { 
   Sword, 
   Crown, 
@@ -13,7 +14,8 @@ import {
   Search,
   Wifi,
   Settings,
-  Dice1
+  Dice1,
+  LogOut
 } from "lucide-react";
 
 const navigationItems = [
@@ -29,6 +31,7 @@ const navigationItems = [
 export default function Sidebar() {
   const [location] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
+  const { user, logout } = useAuth();
   const [serverStatus] = useState({
     status: "Active",
     playerCount: 3,
@@ -112,6 +115,26 @@ export default function Sidebar() {
             </Button>
           </div>
         </div>
+
+        {/* User Info & Logout */}
+        {user && (
+          <div className="p-4 border-t border-slate-700">
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <p className="font-medium text-white">{user.username}</p>
+                <p className="text-sm text-slate-400 capitalize">{user.role}</p>
+              </div>
+            </div>
+            <Button 
+              variant="ghost" 
+              onClick={logout}
+              className="w-full justify-start text-red-400 hover:text-red-300 hover:bg-red-900/20"
+            >
+              <LogOut className="mr-3" size={18} />
+              Sign Out
+            </Button>
+          </div>
+        )}
       </div>
     </nav>
   );

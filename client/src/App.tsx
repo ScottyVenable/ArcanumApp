@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { LoginForm } from "@/components/auth/login-form";
+import { MobileSidebar } from "@/components/mobile/mobile-sidebar";
+import { useIsMobile } from "@/hooks/use-mobile";
 import NotFound from "@/pages/not-found";
 import InitiativeTracker from "@/pages/initiative-tracker";
 import Bestiary from "@/pages/bestiary";
@@ -17,6 +19,7 @@ import Sidebar from "@/components/sidebar";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
+  const isMobile = useIsMobile();
 
   if (isLoading) {
     return (
@@ -32,8 +35,13 @@ function Router() {
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      <Sidebar />
-      <main className="flex-1">
+      {/* Mobile Sidebar */}
+      {isMobile && <MobileSidebar />}
+      
+      {/* Desktop Sidebar */}
+      {!isMobile && <Sidebar />}
+      
+      <main className={`flex-1 ${isMobile ? 'pt-16' : ''}`}>
         <Switch>
           <Route path="/" component={InitiativeTracker} />
           <Route path="/initiative" component={InitiativeTracker} />
